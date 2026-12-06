@@ -1,5 +1,6 @@
 #include "eng_scene_json.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "eng_material.h"
 
@@ -76,8 +77,15 @@ Scene ParseSceneJson(const cJSON *json)
         printf("Error: Unable to open the file.\n");
         return scene;
     }
-    // parse
-    Node3D nodes[SCENE_NODES_SIZE] = {0};
+    if (size <= 0)
+        return scene;
+    // parse (heap-allocated: owned by the caller, release with UnloadScene)
+    Node3D *nodes = (Node3D *)calloc(size, sizeof(Node3D));
+    if (nodes == NULL)
+    {
+        printf("Error: Unable to allocate scene nodes.\n");
+        return scene;
+    }
     for (int i = 0; i < size; i++)
         nodes[i] = Parse_Node3dJson(cJSON_GetArrayItem(array, i));
     scene.nodes = nodes;

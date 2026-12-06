@@ -35,3 +35,4 @@ typedef struct Scene
 //---------------------------------------------------------
 
 Scene LoadSceneFile(const char *fileName);
+void UnloadScene(Scene *scene);

@@ -86,6 +86,7 @@ GameObject *Load_LevelTree(GameObject *tree)
         // load GameObject
         tree[2 + i] = go_1;
     }
+    UnloadScene(&scene);
     return tree;
 }
 
