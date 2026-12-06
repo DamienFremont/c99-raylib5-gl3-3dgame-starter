@@ -10,6 +10,8 @@
 Scene LoadSceneFile(const char *fileName)
 {
     cJSON* json = ReadJsonFile(fileName);
+    if (json == NULL)
+        return (Scene){0};
     Scene scene = ParseSceneJson(json);
     cJSON_Delete(json);
     return scene;
