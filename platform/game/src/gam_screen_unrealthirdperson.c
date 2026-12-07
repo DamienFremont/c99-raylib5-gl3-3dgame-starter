@@ -162,6 +162,8 @@ void Unload_UnrealThirdPerson(void)
     UnloadSkybox(skybox);
     // animations
     // FIXME: UnloadModelAnimations(playerAnimations, LEVEL_PLAYER_ANIMATIONS);
+    UnloadModelAnimation(playerAnimations[0]);
+    UnloadModelAnimation(playerAnimations[1]);
     // level
     GameObject* entities = gameEntity.entities;
     for (int i = 0; i < LEVEL_SIZE; i++)
