@@ -18,7 +18,8 @@ static const int WINDOWED = 1;
 int UpdateScreen(int screen);
 void DrawScreen(int screen, const RenderTexture2D *target);
 
-void UpdateVideoMode(int w, int h, int tex);
+void UpdateVideoMode(AppConfiguration *cfg);
+void ApplySettings(AppConfiguration *cfg, int changes);
 
 RenderTexture2D InitRenderTarget(int w, int h, int txt);
 void InitRenderResolution(int w, int h, int txt);
@@ -53,7 +54,7 @@ int main(AppConfiguration cfg)
 	int currentScreen = SCREEN_START;
 	InitLauncher();
 	Init_UnrealThirdPerson(&target, cfg);
-	Init_Menu();
+	Init_Menu(&cfg);
 
 	//-------------------------------------------------------------
 
@@ -61,9 +62,10 @@ int main(AppConfiguration cfg)
 	while (!WindowShouldClose()) // Detect window close button or ESC key
 	{
 		// common
-		UpdateVideoMode(cfg.screen_width, cfg.screen_height, cfg.postpro_texturefilter);
+		UpdateVideoMode(&cfg);
 		// game
 		currentScreen = UpdateScreen(currentScreen);
+		ApplySettings(&cfg, Menu_TakeChanges());
 		DrawScreen(currentScreen, &target);
 	}
 
@@ -127,17 +129,45 @@ RenderTexture2D InitRenderTarget(int screen_width, int screen_height, int postpr
 }
 
 // source: https://gist.github.com/JeffM2501/6e4630a0e34c0c7dddf066f7192e342d
-void UpdateVideoMode(int screen_width, int screen_height, int postpro_texturefilter)
+void UpdateVideoMode(AppConfiguration *cfg)
 {
 	if (IsKeyPressed(KEY_ENTER) && (IsKeyDown(KEY_LEFT_ALT) || IsKeyDown(KEY_RIGHT_ALT)))
 	{
-		InitRenderResolution(screen_width, screen_height, postpro_texturefilter);
-		ToggleFullscreen();
+		cfg->screen_windowed = !cfg->screen_windowed;
+		ApplySettings(cfg, MENU_CHANGE_WINDOW);
 	}
+}
+
+// Applies the settings changed in cfg (MenuChange flags).
+void ApplySettings(AppConfiguration *cfg, int changes)
+{
+	if (changes & MENU_CHANGE_RESOLUTION)
+	{
+		cfg->screen_width = GetScreenWidthByResolutionTYpe(cfg->screen_resolution);
+		cfg->screen_height = GetScreenHeightByResolutionType(cfg->screen_resolution);
+		InitRenderResolution(cfg->screen_width, cfg->screen_height, cfg->postpro_texturefilter);
+	}
+	if (changes & MENU_CHANGE_WINDOW)
+	{
+		if (cfg->screen_windowed == IsWindowFullscreen())
+		{
+			InitRenderResolution(cfg->screen_width, cfg->screen_height, cfg->postpro_texturefilter);
+			ToggleFullscreen();
+		}
+	}
+	if (changes & MENU_CHANGE_FPS)
+		SetTargetFPS(cfg->fps_limit);
+	// MENU_CHANGE_MSAA: FLAG_MSAA_4X_HINT only applies before InitWindow (restart)
+	if (changes & MENU_CHANGE_POSTPRO)
+		Set_UnrealThirdPerson_PostProcess(cfg->postpro_effect_bloom);
+	if (changes & MENU_CHANGE_LIGHTING)
+		Set_UnrealThirdPerson_Lighting(cfg->lighting_enabled);
 }
 
 void InitRenderResolution(int screen_width, int screen_height, int postpro_texturefilter)
 {
 	SetWindowSize(screen_width, screen_height);
+	if (target.id != 0)
+		UnloadRenderTexture(target);
 	target = InitRenderTarget(screen_width, screen_height, postpro_texturefilter);
 }

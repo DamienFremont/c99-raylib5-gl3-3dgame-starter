@@ -1,6 +1,7 @@
 #include "gam_screen_unrealthirdperson.h"
 
 #include <raylib.h>
+#include <rlgl.h>
 #define RLIGHTS_IMPLEMENTATION
 #include <rlights.h>
 #include "gam_screens.h"
@@ -52,6 +53,7 @@ UnrealThirdPersonGameEntity gameEntity;
 
 Model skybox;
 Shader light_shader = {0};
+bool lighting = true;
 
 bool postpro = false;
 Shader postproShader = {0};
@@ -79,7 +81,8 @@ void UpdatePhysics(void);
 void UpdateRender(void);
 void Init_PostProcess(RenderTexture2D *target, bool postprocessing_enable);
 void Init_Animation(void);
-void Init_Lighting(GameObject* entities);
+void Init_Lighting(GameObject* entities, bool enable);
+void ApplyModelShader(GameObject* entities, Shader shader);
 
 //---------------------------------------------------------
 // Module specific Functions Definition
@@ -90,7 +93,7 @@ void Init_UnrealThirdPerson(RenderTexture2D *target, AppConfiguration appConfig)
     // Init entities
     gameEntity = (UnrealThirdPersonGameEntity){0};
     Load_LevelTree(gameEntity.entities);
-    Init_Lighting(gameEntity.entities);
+    Init_Lighting(gameEntity.entities, appConfig.lighting_enabled);
     // Init states
     gameState = (UnrealThirdPersonGameState){0};
     InitCamera(&gameState.camera, CAM_FOV, CAM_TRS);
@@ -144,9 +147,11 @@ void Draw_UnrealThirdPerson(const RenderTexture2D *target)
         // Stage 1/2 Geometry
         DrawSkybox(skybox, gameState.camera);
         // Stage 1/2 Geometry + Lighting
-        BeginShaderMode(light_shader);
-            Draw_3D_Models(gameEntity.entities);
-        EndShaderMode();
+        if (lighting)
+            BeginShaderMode(light_shader);
+        Draw_3D_Models(gameEntity.entities);
+        if (lighting)
+            EndShaderMode();
         // Stage 2/3 PostProcessing
         if (postpro == true)
             DrawPostProcessing(postproShader, target);
@@ -173,6 +178,22 @@ void Unload_UnrealThirdPerson(void)
     // shaders
     UnloadShader(light_shader);
     UnloadShader(postproShader);
+}
+
+void Set_UnrealThirdPerson_PostProcess(bool enable)
+{
+    UnloadShader(postproShader);
+    Init_PostProcess(postproTarget, enable);
+    // the skybox is darkened when post-processing is on
+    UnloadSkybox(skybox);
+    skybox = Load_LevelSkybox(LIGHT_COLOR, postpro);
+}
+
+void Set_UnrealThirdPerson_Lighting(bool enable)
+{
+    lighting = enable;
+    Shader defaultShader = {rlGetShaderIdDefault(), rlGetShaderLocsDefault()};
+    ApplyModelShader(gameEntity.entities, enable ? light_shader : defaultShader);
 }
 
 //---------------------------------------------------------
@@ -338,15 +359,22 @@ void Init_Animation(void)
     animCurrentFrame = 0;
 }
 
-void Init_Lighting(GameObject* entities)
+void Init_Lighting(GameObject* entities, bool enable)
 {
     // TODO: move to Load_LevelTree()
     light_shader = LoadLighting();
     /* light_point = */ CreateLight(LIGHT_POINT, LIGHT_TRANSFORM, (Vector3){0.0f, 0.0f, 0.0f}, LIGHT_COLOR, light_shader);
+    if (enable)
+        ApplyModelShader(entities, light_shader);
+    lighting = enable;
+}
+
+void ApplyModelShader(GameObject* entities, Shader shader)
+{
     // world
     for (int i = 0; i < LEVEL_SIZE; i++)
-        SetModelLighting(entities[i].model, light_shader);
+        SetModelLighting(entities[i].model, shader);
     // player
-    entities[0].model.materials[1].shader = light_shader;
-    entities[0].model.materials[2].shader = light_shader;
+    entities[0].model.materials[1].shader = shader;
+    entities[0].model.materials[2].shader = shader;
 }

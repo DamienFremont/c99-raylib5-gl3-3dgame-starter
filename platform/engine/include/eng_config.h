@@ -31,4 +31,6 @@ typedef struct AppConfiguration
     bool postpro_antialias_msaa;
     bool postpro_effect_bloom;
     int postpro_texturefilter; // raylib.h:TextureFilter
+
+    bool lighting_enabled;
 } AppConfiguration;

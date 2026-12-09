@@ -48,6 +48,7 @@ AppConfiguration InitConfig()
     appConfig.postpro_antialias_msaa = true;
     appConfig.postpro_texturefilter = 3;
     appConfig.postpro_effect_bloom = true;
+    appConfig.lighting_enabled = true;
     return appConfig;
 }
 
