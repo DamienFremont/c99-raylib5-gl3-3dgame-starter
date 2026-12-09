@@ -1,6 +1,8 @@
 #include "eng_tick.h"
 
-#include <time.h>
+#include <raylib.h>
+
+static const int TICK_MAX_STEPS = 8;
 
 //---------------------------------------------------------
 // Module specific Functions Definition
@@ -8,39 +10,23 @@
 
 TickState InitTick(int tickRateInHz)
 {
-    return (TickState){
-        tickRateInHz,
-        1,
-        0};
+    TickState state = {0};
+    state.rateInHz = tickRateInHz;
+    state.stepInSec = 1.0 / tickRateInHz;
+    return state;
 }
 
 void StartTick(TickState *state)
 {
-    state->startClock = clock();
-    state->current = 0;
-    state->lastUpdate = 0;
+    state->accumulator = 0.0;
 }
 
-int IsTickUpdate(TickState *state)
+int ConsumeTicks(TickState *state)
 {
-    state->currentClock = clock();
-    // compute
-    clock_t diff = state->currentClock - state->startClock;
-    int diffInMs = diff * 1000 / CLOCKS_PER_SEC;
-    // restart
-    if (diffInMs > TIME_1_SECOND)
-    {
-        StartTick(state);
-        return 0;
-    }
-    // current
-    int tickInMs = (1000 / state->rateInHz);
-    state->current = (diffInMs / tickInMs);
-    // check
-    return (state->current > state->lastUpdate);
-}
-
-void UpdateTick(TickState *state)
-{
-    state->lastUpdate = state->current;
+    state->accumulator += GetFrameTime();
+    int steps = (int)(state->accumulator / state->stepInSec);
+    state->accumulator -= steps * state->stepInSec;
+    if (steps > TICK_MAX_STEPS)
+        steps = TICK_MAX_STEPS;
+    return steps;
 }

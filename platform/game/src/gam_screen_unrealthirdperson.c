@@ -48,6 +48,8 @@ const Vector3 CAM_TRS = {0, 1, 4};
 const Vector3 CAM_POS = {5, 1, 11};
 const Vector3 LIGHT_TRANSFORM = {0, 9, 39};
 const Color LIGHT_COLOR = {255, 255, 230, 255}; // YELLOW
+const float ANIM_POSE_RATE = 25.0f;
+const int ANIM_FRAMES_PER_POSE = 3;
 
 UnrealThirdPersonGameState gameState;
 UnrealThirdPersonGameEntity gameEntity;
@@ -59,14 +61,13 @@ bool lighting = true;
 bool postpro = false;
 Shader postproShader = {0};
 RenderTexture2D *postproTarget;
-TickState animationTick = {0};
-TickState inputTick = {0};
-TickState renderTick = {0};
 TickState worldTick = {0};
 Controller playerController;
 ModelAnimation playerAnimations[2];
 int animIndex;
 int animCurrentFrame;
+int animAppliedIndex = -1;
+double animTime;
 
 //---------------------------------------------------------
 // Local Functions Declaration
@@ -108,13 +109,7 @@ void Init_UnrealThirdPerson(RenderTexture2D *target, AppConfiguration appConfig)
     skybox = Load_LevelSkybox(LIGHT_COLOR, postpro);
     Init_Animation();
     // TICKS
-    animationTick = InitTick(25);
-    inputTick = InitTick(120);
-    renderTick = InitTick(30);
     worldTick = InitTick(60);
-    StartTick(&animationTick);
-    StartTick(&inputTick);
-    StartTick(&renderTick);
     StartTick(&worldTick);
     // PLAYER
     // TODO: move to Load_LevelTree()
@@ -214,16 +209,13 @@ void UpdateRender(void)
 
 void UpdatePlayerAnimation(GameObject* entities)
 {
-    if (!IsTickUpdate(&animationTick))
-        return;
-    UpdateTick(&animationTick);
     ModelAnimation anim = animIndex == 0 ? playerAnimations[0] : playerAnimations[1];
-    int animationFPS = 25; // Blender export
-    int HACK = 3;          // FIXME
-    int frameInMs = TIME_1_SECOND / animationFPS;
-    int tickInMs = TIME_1_SECOND / animationTick.rateInHz;
-    int frames = tickInMs / frameInMs;
-    animCurrentFrame = (animCurrentFrame + frames * HACK) % anim.frameCount;
+    animTime += GetFrameTime();
+    int frame = ((int)(animTime * ANIM_POSE_RATE) * ANIM_FRAMES_PER_POSE) % anim.frameCount;
+    if (frame == animCurrentFrame && animIndex == animAppliedIndex)
+        return;
+    animCurrentFrame = frame;
+    animAppliedIndex = animIndex;
     UpdateModelAnimation(entities[LEVEL_PLAYER_MODEL].model, anim, animCurrentFrame);
     UpdateModelAnimation(entities[LEVEL_PLAYER_SHADOW].model, anim, animCurrentFrame);
 }
@@ -237,12 +229,13 @@ void UpdatePlayerCamera(void)
 
 void UpdatePlayerPosition(InputActions *actions, GameObject* entities)
 {
-    if (!IsTickUpdate(&worldTick))
+    int steps = ConsumeTicks(&worldTick);
+    if (steps == 0)
         return;
-    UpdateTick(&worldTick);
     // Moving
     if (actions->MoveAction.State.Triggered == true)
-        ControlTankMove(&playerController, actions->MoveAction.Value, PLAYER_SPEED, PLAYER_SPEED * 15);
+        for (int i = 0; i < steps; i++)
+            ControlTankMove(&playerController, actions->MoveAction.Value, PLAYER_SPEED, PLAYER_SPEED * 15);
     // TODO: Jumping
     // TODO: Looking
     // player
@@ -280,9 +273,7 @@ void SetupPlayerAnimation(const InputActions *actions)
 
 void UpdatePlayerInput(void)
 {
-    if (!IsTickUpdate(&inputTick))
-        return;
-    UpdateTick(&inputTick);
+    // polled every frame
     ExecuteInputActions(&gameState.actions);
     SetupPlayerInputComponent(&gameState.actions);
     SetupPlayerAnimation(&gameState.actions);
@@ -364,6 +355,8 @@ void Init_Animation(void)
     playerAnimations[0] = LoadAnimationFile("resources/animations/Idle.m3d")[0];
     playerAnimations[1] = LoadAnimationFile("resources/animations/Running.m3d")[0];
     animCurrentFrame = 0;
+    animAppliedIndex = -1;
+    animTime = 0.0;
 }
 
 void Init_Lighting(GameObject* entities, bool enable)
