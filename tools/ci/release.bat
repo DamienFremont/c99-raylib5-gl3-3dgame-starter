@@ -1,11 +1,19 @@
-@REM Clean
+@echo off
+
+echo CLEAN...
 RMDIR /S /Q ".\build\"
 
-@REM Install
+echo INSTALL...
 cmake -S "." -B "build"
 
-@REM Build Release
+echo BUILD...
 cmake --build build --config Release
+if errorlevel 1 (
+    echo CMake configuration failed. Skipping build.
+    goto :skip_build
+)
 
-@REM Test
+echo RUN...
 .\build\desktop_win64\Release\desktop_win64.exe
+
+:skip_build
