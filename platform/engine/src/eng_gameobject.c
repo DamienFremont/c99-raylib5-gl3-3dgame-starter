@@ -13,22 +13,22 @@ const Vector3 PLAYER_HITBOX_BOUNDARY = {1.0f, 2.0f, 1.0f};
 // Module specific Functions Definition
 //---------------------------------------------------------
 
-void DrawGameObject(GameObject go)
+void DrawGameObject(GameObject *go)
 {
-    DrawModelEx(go.model,
-                go.transform.translation,
-                go.transform.rotation.axis,
-                go.transform.rotation.angle,
-                go.transform.scale,
-                go.color);
+    DrawModelEx(go->model,
+                go->transform.translation,
+                go->transform.rotation.axis,
+                go->transform.rotation.angle,
+                go->transform.scale,
+                go->color);
 }
 
-void DrawConsoleGameObject(GameObject go)
+void DrawConsoleGameObject(GameObject *go)
 {
-    Vector3 trans = go.transform.translation;
-    Vector3 scale = go.transform.scale;
+    Vector3 trans = go->transform.translation;
+    Vector3 scale = go->transform.scale;
     // name
-    DrawText3D(GetFontDefault(), go.name, (Vector3){                 //
+    DrawText3D(GetFontDefault(), go->name, (Vector3){                 //
                                                     trans.x,         //
                                                     trans.y + 0.01f, //
                                                     trans.z + 0.5f},
@@ -40,9 +40,9 @@ void DrawConsoleGameObject(GameObject go)
                    (Vector3){scale.x, scale.y, scale.z}, GREEN);
 }
 
-void DrawConsolePlayerHitBox(GameObject go)
+void DrawConsolePlayerHitBox(GameObject *go)
 {
-    Vector3 trans = go.transform.translation;
+    Vector3 trans = go->transform.translation;
     // player hitbox
     DrawCubeWiresV((Vector3){
                        trans.x,

@@ -270,11 +270,11 @@ void Draw_3D_Console(void)
     GameObject* entities = gameEntity.entities;
     for (size_t i = 0; i < LEVEL_SIZE; i++)
     {
-        DrawGameObject(entities[i]);
-        DrawConsoleGameObject(entities[i]);
+        DrawGameObject(&entities[i]);
+        DrawConsoleGameObject(&entities[i]);
     }
     DrawGrid(50, 1.0f);
-    DrawConsolePlayerHitBox(entities[0]);
+    DrawConsolePlayerHitBox(&entities[0]);
     // light spot
     DrawCubeWiresV(LIGHT_TRANSFORM, (Vector3){1.0f, 1.0f, 1.0f}, YELLOW);
 }
@@ -308,12 +308,12 @@ void Draw_3D_Models(GameObject* entities)
         if (gameState.showConsole == 1)
         {
             for (size_t i = 0; i < LEVEL_SIZE; i++)
-                DrawGameObject(entities[i]);
+                DrawGameObject(&entities[i]);
             Draw_3D_Console();
         }
         else
             for (size_t i = 0; i < LEVEL_SIZE; i++)
-                DrawGameObject(entities[i]);
+                DrawGameObject(&entities[i]);
     }
     EndMode3D();
 }

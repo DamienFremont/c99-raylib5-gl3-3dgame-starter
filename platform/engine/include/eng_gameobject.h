@@ -41,7 +41,7 @@ static const Vector3 AXIS_YAW = {0, 1, 0};
 // Module Functions Declaration
 //---------------------------------------------------------
 
-void DrawGameObject(GameObject go);
+void DrawGameObject(GameObject *go);
 
-void DrawConsoleGameObject(GameObject go);
-void DrawConsolePlayerHitBox(GameObject go);
+void DrawConsoleGameObject(GameObject *go);
+void DrawConsolePlayerHitBox(GameObject *go);
