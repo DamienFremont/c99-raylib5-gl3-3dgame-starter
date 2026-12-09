@@ -17,3 +17,4 @@ void Draw_UnrealThirdPerson(const RenderTexture2D *target);
 void Unload_UnrealThirdPerson();
 void Set_UnrealThirdPerson_PostProcess(bool enable);
 void Set_UnrealThirdPerson_Lighting(bool enable);
+void Set_UnrealThirdPerson_KeyboardLayout(int layout);

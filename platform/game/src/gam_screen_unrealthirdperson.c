@@ -29,6 +29,7 @@ typedef struct
     InputActions actions;
     bool showConsole;
     bool fps_counter_show;
+    KeyboardLayout keyboard_layout;
 } UnrealThirdPersonGameState;
 
 typedef struct
@@ -101,6 +102,7 @@ void Init_UnrealThirdPerson(RenderTexture2D *target, AppConfiguration appConfig)
     InitInputActions(&gameState.actions);
     gameState.showConsole = 0;
     gameState.fps_counter_show = appConfig.fps_counter_show;
+    gameState.keyboard_layout = appConfig.keyboard_layout;
     
     Init_PostProcess(target, appConfig.postpro_effect_bloom);
     skybox = Load_LevelSkybox(LIGHT_COLOR, postpro);
@@ -187,6 +189,11 @@ void Set_UnrealThirdPerson_PostProcess(bool enable)
     // the skybox is darkened when post-processing is on
     UnloadSkybox(skybox);
     skybox = Load_LevelSkybox(LIGHT_COLOR, postpro);
+}
+
+void Set_UnrealThirdPerson_KeyboardLayout(int layout)
+{
+    gameState.keyboard_layout = layout;
 }
 
 void Set_UnrealThirdPerson_Lighting(bool enable)
@@ -312,7 +319,7 @@ void Draw_2D(void)
     {
         const int LINE_HEIGHT_30 = 30;
         DrawText("Press [TAB] to toggle menu", 10, 10 + LINE_HEIGHT_30 * 0, FONT_SIZE_24, GRAY);
-        DrawText("Use keys [W][A][S][D] or Arrows or GamePad to move character", 10, 10 + LINE_HEIGHT_30 * 1, FONT_SIZE_24, GRAY);
+        DrawText(TextFormat("Use keys %s or Arrows or GamePad to move character", GetMoveKeysLabel(gameState.keyboard_layout)), 10, 10 + LINE_HEIGHT_30 * 1, FONT_SIZE_24, GRAY);
         DrawText("Press [ALT+ENTER] to toggle screen", 10, 10 + LINE_HEIGHT_30 * 3, FONT_SIZE_24, GRAY);
         DrawText("Press [F1] to toggle console", 10, 10 + LINE_HEIGHT_30 * 2, FONT_SIZE_24, GRAY);
     }

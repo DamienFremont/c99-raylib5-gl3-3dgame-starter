@@ -5,6 +5,14 @@
 // Types and Structures Definition
 //---------------------------------------------------------
 
+// Keys are read by physical position (US names), so only the labels shown
+// to the player depend on the layout.
+typedef enum KeyboardLayout
+{
+    KEYBOARD_QWERTY = 0,
+    KEYBOARD_AZERTY = 1,
+} KeyboardLayout;
+
 typedef struct InputActionState
 {
     bool Started;
@@ -37,3 +45,4 @@ typedef struct InputActions
 
 void InitInputActions(InputActions *actions);
 void ExecuteInputActions(InputActions *actions);
+const char *GetMoveKeysLabel(KeyboardLayout layout);

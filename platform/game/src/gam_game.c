@@ -162,6 +162,8 @@ void ApplySettings(AppConfiguration *cfg, int changes)
 		Set_UnrealThirdPerson_PostProcess(cfg->postpro_effect_bloom);
 	if (changes & MENU_CHANGE_LIGHTING)
 		Set_UnrealThirdPerson_Lighting(cfg->lighting_enabled);
+	if (changes & MENU_CHANGE_KEYBOARD)
+		Set_UnrealThirdPerson_KeyboardLayout(cfg->keyboard_layout);
 }
 
 void InitRenderResolution(int screen_width, int screen_height, int postpro_texturefilter)

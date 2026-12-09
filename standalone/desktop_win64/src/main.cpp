@@ -49,6 +49,7 @@ AppConfiguration InitConfig()
     appConfig.postpro_texturefilter = 3;
     appConfig.postpro_effect_bloom = true;
     appConfig.lighting_enabled = true;
+    appConfig.keyboard_layout = 0; // QWERTY
     return appConfig;
 }
 

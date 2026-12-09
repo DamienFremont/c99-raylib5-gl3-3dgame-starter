@@ -64,6 +64,12 @@ void ExecuteInputActions(InputActions *actions)
     // TODO: LookAction(&out);
 }
 
+const char *GetMoveKeysLabel(KeyboardLayout layout)
+{
+    // same physical keys as INPUT_DEF_UP/LEFT/DOWN/RIGHT
+    return (layout == KEYBOARD_AZERTY) ? "[Z][Q][S][D]" : "[W][A][S][D]";
+}
+
 //---------------------------------------------------------
 // Local Functions Definition
 //---------------------------------------------------------

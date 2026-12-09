@@ -33,4 +33,6 @@ typedef struct AppConfiguration
     int postpro_texturefilter; // raylib.h:TextureFilter
 
     bool lighting_enabled;
+
+    int keyboard_layout; // eng_input.h:KeyboardLayout
 } AppConfiguration;

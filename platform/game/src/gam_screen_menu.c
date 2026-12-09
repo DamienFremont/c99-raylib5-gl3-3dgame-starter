@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include "gam_screens.h"
 #include "eng_screen.h"
+#include "eng_input.h"
 #include "eng_text.h"
 
 //---------------------------------------------------------
@@ -61,7 +62,7 @@ static const int FPS_LIMITS[] = {30, 60, 120, 144, 0};
 static const char *const VALUES_MSAA[] = {"Off", "MSAA 4X"};
 static const char *const VALUES_POSTPRO[] = {"None", "Bloom"};
 static const char *const VALUES_ONOFF[] = {"Off", "On"};
-static const char *const VALUES_KEYBOARD[] = {"QWERTY"};
+static const char *const VALUES_KEYBOARD[] = {"QWERTY", "AZERTY"};
 static const char *const VALUES_SCHEME[] = {"Tank"};
 
 #define COUNT_OF(array) ((int)(sizeof(array) / sizeof((array)[0])))
@@ -73,7 +74,7 @@ static const MenuOption OPTIONS[OPTION_COUNT] = {
     {"AntiAliasing:", "* Requires restart", SECTION_GRAPHICS, VALUES_MSAA, COUNT_OF(VALUES_MSAA), MENU_CHANGE_MSAA},
     {"Postprocess:", "* Bloom breaks MSAA (no Anti-Aliasing)", SECTION_GRAPHICS, VALUES_POSTPRO, COUNT_OF(VALUES_POSTPRO), MENU_CHANGE_POSTPRO},
     {"Lighting:", "* Lighting breaks textures (darker)", SECTION_GRAPHICS, VALUES_ONOFF, COUNT_OF(VALUES_ONOFF), MENU_CHANGE_LIGHTING},
-    {"Keyboard Layout:", NULL, SECTION_CONTROLS, VALUES_KEYBOARD, COUNT_OF(VALUES_KEYBOARD), MENU_CHANGE_NONE},
+    {"Keyboard Layout:", NULL, SECTION_CONTROLS, VALUES_KEYBOARD, COUNT_OF(VALUES_KEYBOARD), MENU_CHANGE_KEYBOARD},
     {"Control Scheme:", NULL, SECTION_CONTROLS, VALUES_SCHEME, COUNT_OF(VALUES_SCHEME), MENU_CHANGE_NONE},
 };
 
@@ -229,6 +230,8 @@ static int GetOptionIndex(MenuOptionId id)
         return config->postpro_effect_bloom ? 1 : 0;
     case OPTION_LIGHTING:
         return config->lighting_enabled ? 1 : 0;
+    case OPTION_KEYBOARD_LAYOUT:
+        return (config->keyboard_layout == KEYBOARD_AZERTY) ? 1 : 0;
     default:
         return 0;
     }
@@ -255,6 +258,9 @@ static void SetOptionIndex(MenuOptionId id, int index)
         break;
     case OPTION_LIGHTING:
         config->lighting_enabled = (index == 1);
+        break;
+    case OPTION_KEYBOARD_LAYOUT:
+        config->keyboard_layout = (index == 1) ? KEYBOARD_AZERTY : KEYBOARD_QWERTY;
         break;
     default:
         break;

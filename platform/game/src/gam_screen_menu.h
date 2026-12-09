@@ -15,6 +15,7 @@ typedef enum
     MENU_CHANGE_MSAA = 1 << 3,
     MENU_CHANGE_POSTPRO = 1 << 4,
     MENU_CHANGE_LIGHTING = 1 << 5,
+    MENU_CHANGE_KEYBOARD = 1 << 6,
 } MenuChange;
 
 //---------------------------------------------------------
