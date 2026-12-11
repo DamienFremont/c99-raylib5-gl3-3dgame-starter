@@ -73,6 +73,7 @@ double animTime;
 // Local Functions Declaration
 //---------------------------------------------------------
 
+void Draw_Scene(void);
 void Draw_3D_Models(GameObject* entities);
 void Draw_2D(void);
 void UpdatePlayerAnimation(GameObject* entities);
@@ -138,20 +139,23 @@ int Update_UnrealThirdPerson(void)
 
 void Draw_UnrealThirdPerson(const RenderTexture2D *target)
 {
+    // Stage 1/3 Geometry + Lighting (offscreen, read by the post-processing shader)
+    if (postpro == true)
+    {
+        BeginTextureMode(*target);
+        Draw_Scene();
+        EndTextureMode();
+    }
     BeginDrawing();
     {
-        ClearBackground(RAYWHITE);
-        // Stage 1/2 Geometry
-        DrawSkybox(skybox, gameState.camera);
-        // Stage 1/2 Geometry + Lighting
-        if (lighting)
-            BeginShaderMode(light_shader);
-        Draw_3D_Models(gameEntity.entities);
-        if (lighting)
-            EndShaderMode();
-        // Stage 2/3 PostProcessing
+        // Stage 2/3 PostProcessing (or the scene drawn directly, which keeps MSAA)
         if (postpro == true)
+        {
+            ClearBackground(BLACK);
             DrawPostProcessing(postproShader, target);
+        }
+        else
+            Draw_Scene();
         // Stage 3/3 2D
         Draw_2D();
     }
@@ -318,6 +322,19 @@ void Draw_2D(void)
     {
         DrawFPS(GetScreenWidth() - 100, 15);
     }
+}
+
+void Draw_Scene(void)
+{
+    ClearBackground(RAYWHITE);
+    // Geometry
+    DrawSkybox(skybox, gameState.camera);
+    // Geometry + Lighting
+    if (lighting)
+        BeginShaderMode(light_shader);
+    Draw_3D_Models(gameEntity.entities);
+    if (lighting)
+        EndShaderMode();
 }
 
 void Draw_3D_Models(GameObject* entities)

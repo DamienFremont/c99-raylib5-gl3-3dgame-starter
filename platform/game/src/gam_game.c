@@ -125,6 +125,7 @@ RenderTexture2D InitRenderTarget(int screen_width, int screen_height, int postpr
 {
 	RenderTexture2D target = LoadRenderTexture(screen_width, screen_height);
 	SetTextureFilter(target.texture, postpro_texturefilter);
+	SetTextureWrap(target.texture, TEXTURE_WRAP_CLAMP); // blur must not sample the opposite edge
 	return target;
 }
 
