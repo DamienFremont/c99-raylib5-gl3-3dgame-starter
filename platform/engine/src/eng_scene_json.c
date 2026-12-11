@@ -1,6 +1,7 @@
 #include "eng_scene_json.h"
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "eng_material.h"
 
 //---------------------------------------------------------
@@ -77,7 +78,12 @@ Scene ParseSceneJson(const cJSON *json)
         return scene;
     }
     // parse
-    Node3D nodes[SCENE_NODES_SIZE] = {0};
+    Node3D* nodes = (Node3D*)malloc(sizeof(Node3D) * size);
+    if (nodes == NULL)
+    {
+        printf("Error: Out of memory.\n");
+        return scene;
+    }
     for (int i = 0; i < size; i++)
         nodes[i] = Parse_Node3dJson(cJSON_GetArrayItem(array, i));
     scene.nodes = nodes;
