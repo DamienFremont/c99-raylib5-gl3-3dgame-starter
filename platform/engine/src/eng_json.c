@@ -13,7 +13,7 @@ cJSON* ReadJsonFile(const char *fileName) {
     FILE *fp = fopen(path, "r");
     if (fp == NULL) {
         printf("Error: Unable to open the file.\n");
-        return 1;
+        return NULL;
     }
     // read the file contents into a string
     char buffer[JSON_FILE_BUFFER_SIZE];
@@ -21,7 +21,7 @@ cJSON* ReadJsonFile(const char *fileName) {
     // check buffer size
     if (len >= sizeof(buffer)) {
         printf("Error: Buffer overflow.\n");
-        return 1;
+        return NULL;
     }
     fclose(fp);
     // parse the JSON data
@@ -32,8 +32,7 @@ cJSON* ReadJsonFile(const char *fileName) {
             printf("Error: %s\n", error_ptr);
         }
         cJSON_Delete(json);
-        return 1;
+        return NULL;
     }
     return json;
 }
-
